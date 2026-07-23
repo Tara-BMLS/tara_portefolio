@@ -1,0 +1,40 @@
+[
+  {
+    "id": 1,
+    "period": "2022 — 2027",
+    "title": "Licence en Ingénierie Informatique",
+    "institution": "Institut Supérieur de Technologie de Mamou",
+    "icon": "fas fa-university",
+    "items": [
+      "Développement web et mobile",
+      "Bases de données (MySQL, MongoDB, Firebase, Oracle)",
+      "Génie logiciel et systèmes d'information",
+      "Analyse et conception (UML, Merise)",
+      "Réseaux : câblage, TCP/IP, Voix IP"
+    ]
+  },
+  {
+    "id": 2,
+    "period": "Juil. — Oct. 2024",
+    "title": "Formation en développement web",
+    "institution": "A Komassa Entreprise — Conakry",
+    "icon": "fas fa-building",
+    "items": [
+      "Développement web avec PHP/Laravel, Bootstrap et Angular",
+      "Mini Réseau Social : plateforme de partage de contenu",
+      "Site E-commerce : gestion de produits, panier d'achat, suivi de stock"
+    ]
+  },
+  {
+    "id": 3,
+    "period": "Déc. 2025",
+    "title": "Formation en développement web PHP/Laravel",
+    "institution": "Orange Digital Center",
+    "icon": "fas fa-building",
+    "items": [
+      "Conception d'applications web avec PHP, Laravel, MySQL",
+      "Initiation aux frameworks modernes (Node.js/Express)",
+      "Travail collaboratif avec Git/GitHub"
+    ]
+  }
+]

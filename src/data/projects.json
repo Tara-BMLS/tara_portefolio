@@ -1,0 +1,68 @@
+[
+  {
+    "id": 1,
+    "title": "Taka-Taka Voyage",
+    "category": "Application Web",
+    "description": "Application de transport mettant en relation Passagers et Chauffeurs en temps réel, avec une interface responsive.",
+    "tech": ["React", "Node.js", "Express", "MongoDB", "Tailwind"],
+    "link": "https://taka-taka-voyage-pi.vercel.app",
+    "github": "",
+    "icon": "fas fa-route",
+    "gradient": "linear-gradient(135deg, #0c1b33 0%, #1a3a5c 50%, #0d4e6f 100%)"
+  },
+  {
+    "id": 2,
+    "title": "Application de Gestion",
+    "category": "Application Web",
+    "description": "Gestion des utilisateurs, produits et données avec une interface web structurée et responsive.",
+    "tech": ["PHP", "MySQL", "Bootstrap", "Tailwind"],
+    "link": "",
+    "github": "",
+    "icon": "fas fa-users-cog",
+    "gradient": "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)"
+  },
+  {
+    "id": 3,
+    "title": "Mini Réseau Social",
+    "category": "Réseau Social",
+    "description": "Plateforme de réseau social permettant aux utilisateurs de se connecter, partager du contenu et interagir.",
+    "tech": ["PHP", "Laravel", "MySQL", "Bootstrap"],
+    "link": "",
+    "github": "",
+    "icon": "fas fa-share-alt",
+    "gradient": "linear-gradient(135deg, #0a1628 0%, #1b3a4b 50%, #065a60 100%)"
+  },
+  {
+    "id": 4,
+    "title": "Site E-Commerce",
+    "category": "E-Commerce",
+    "description": "Site e-commerce intégrant gestion de produits, panier d'achat, suivi de stock et approvisionnement.",
+    "tech": ["PHP", "Laravel", "MySQL", "CSS"],
+    "link": "",
+    "github": "",
+    "icon": "fas fa-shopping-cart",
+    "gradient": "linear-gradient(135deg, #1a0a2e 0%, #2d1b69 50%, #11468f 100%)"
+  },
+  {
+    "id": 5,
+    "title": "Application Mobile",
+    "category": "Mobile",
+    "description": "Application mobile avec authentification et stockage des données en temps réel via Firebase.",
+    "tech": ["Flutter", "Dart", "Firebase"],
+    "link": "",
+    "github": "",
+    "icon": "fas fa-mobile-alt",
+    "gradient": "linear-gradient(135deg, #0c1b1a 0%, #1a4a3a 50%, #0d6f5c 100%)"
+  },
+  {
+    "id": 6,
+    "title": "Backend d'Application",
+    "category": "Backend",
+    "description": "Création de services backend, gestion des données et organisation des routes/API RESTful.",
+    "tech": ["Node.js", "Express", "MongoDB", "REST API"],
+    "link": "",
+    "github": "",
+    "icon": "fas fa-cogs",
+    "gradient": "linear-gradient(135deg, #1a0a1e 0%, #3a1b4b 50%, #5c2d82 100%)"
+  }
+]

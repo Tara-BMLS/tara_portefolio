@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "Frontend",
+    "icon": "fas fa-palette",
+    "skills": ["HTML5", "CSS3", "JavaScript ES6+", "TypeScript", "React.js", "Next.js", "Angular", "Bootstrap", "Tailwind CSS"]
+  },
+  {
+    "id": 2,
+    "title": "Backend & API",
+    "icon": "fas fa-server",
+    "skills": ["Node.js", "Express.js", "PHP", "Laravel", "API REST", "POO"]
+  },
+  {
+    "id": 3,
+    "title": "Mobile",
+    "icon": "fas fa-mobile-alt",
+    "skills": ["Flutter", "Dart", "React Native", "Expo", "Firebase Auth", "Firestore"]
+  },
+  {
+    "id": 4,
+    "title": "Bases de données",
+    "icon": "fas fa-database",
+    "skills": ["MongoDB", "PostgreSQL", "MySQL", "Firebase", "Oracle"]
+  },
+  {
+    "id": 5,
+    "title": "Outils & Collaboration",
+    "icon": "fas fa-tools",
+    "skills": ["Git", "GitHub", "VS Code", "Insomnia", "Travail collaboratif"]
+  },
+  {
+    "id": 6,
+    "title": "Réseaux & Systèmes",
+    "icon": "fas fa-network-wired",
+    "skills": ["TCP/IP", "Cisco Packet Tracer", "Windows Server", "Linux", "Câblage réseau", "Voix IP"]
+  }
+]

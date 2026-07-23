@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "period": "2026 — Présent",
+    "title": "Projets Académiques en Informatique",
+    "company": "Institut Supérieur de Technologie de Mamou",
+    "description": "Conception et développement de plusieurs projets académiques couvrant le développement web, mobile et backend.",
+    "items": [
+      "Conception d'application web avec PHP et MySQL",
+      "Développement des interfaces web en HTML, CSS, Bootstrap/Tailwind CSS, JavaScript",
+      "Conception d'application mobile avec Flutter/Dart",
+      "Utilisation de Git pour la gestion de versions en équipe",
+      "Développement backend avec Node.js / Express et MongoDB",
+      "Intégration de Firebase (auth, base de données temps réel)",
+      "Initiation aux frameworks modernes (Laravel, Angular) et aux environnements Node.js avec Express"
+    ]
+  }
+]

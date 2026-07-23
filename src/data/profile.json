@@ -1,0 +1,43 @@
+{
+  "name": "Ibrahima Tara Barry",
+  "firstName": "Ibrahima Tara",
+  "lastName": "Barry",
+  "title": "Ingénieur Informatique Junior",
+  "subtitle": "Développement Full Stack & Support IT/Réseaux",
+  "email": "tarabmls24@gmail.com",
+  "phone": "+224 623 26 78 13",
+  "linkedin": "https://www.linkedin.com/in/ibrahima-tara-barry-799ba4329",
+  "github": "https://github.com/Tara-BMLS",
+  "whatsapp": "https://wa.me/224623267813",
+  "image": "/img/profile.png",
+  "typingTitles": [
+    "Développeur Full Stack",
+    "Ingénieur Informatique",
+    "Développeur Web & Mobile",
+    "Passionné de Technologie"
+  ],
+  "heroDescription": "Jeune ingénieur en informatique passionné par le développement d'applications web et mobiles innovantes. Spécialisé Full Stack avec une expertise en React, Node.js, Flutter et Laravel.",
+  "aboutTexts": [
+    "Actuellement junior en <strong>Ingénierie Informatique</strong>, je suis formé au développement web et mobile, aux bases de données, à la conception de systèmes d'information et aux fondamentaux des réseaux informatiques.",
+    "Capable de participer au développement d'applications, au support IT, à l'analyse de problèmes et à l'administration réseau de base. <strong>Motivé, rigoureux et orienté apprentissage</strong>, je souhaite contribuer à des projets numériques utiles dans un environnement professionnel exigeant."
+  ],
+  "highlights": [
+    "Full Stack",
+    "Mobile",
+    "Base de données",
+    "Réseaux",
+    "UML / Merise",
+    "Travail d'équipe"
+  ],
+  "stats": [
+    { "count": 7, "suffix": "+", "label": "Projets réalisés", "icon": "fas fa-project-diagram" },
+    { "count": 15, "suffix": "+", "label": "Technologies", "icon": "fas fa-code" },
+    { "count": 5, "suffix": "", "label": "Ans d'études", "icon": "fas fa-graduation-cap" },
+    { "count": 3, "suffix": "", "label": "Formations", "icon": "fas fa-certificate" }
+  ],
+  "languages": [
+    { "name": "Français", "level": "Courant" },
+    { "name": "Poulaar", "level": "Courant" },
+    { "name": "Anglais", "level": "Débutant" }
+  ]
+}
