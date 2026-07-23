@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { dataService } from '../../services/dataService'
 
-export default function AdminDashboard({ onLogout }) {
+export default function AdminDashboard({ onLogout, theme, toggleTheme }) {
   const [activeTab, setActiveTab] = useState('projects') // 'profile', 'projects', 'education', 'skills'
   const [notification, setNotification] = useState('')
 
@@ -25,7 +25,23 @@ export default function AdminDashboard({ onLogout }) {
   const handleSaveProfile = (e) => {
     e.preventDefault()
     dataService.saveProfile(profile)
-    showSuccess('Profil mis à jour avec succès !')
+    showSuccess('Profil et photo mis à jour avec succès !')
+  }
+
+  // Image Upload handler for Profile Photo
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        alert('L\'image est trop grande. Veuillez choisir une image de moins de 2 Mo.')
+        return
+      }
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setProfile(prev => ({ ...prev, image: reader.result }))
+      }
+      reader.readAsDataURL(file)
+    }
   }
 
   // Project Actions
@@ -113,9 +129,20 @@ export default function AdminDashboard({ onLogout }) {
       {/* Header Bar */}
       <header className="admin-header">
         <div className="admin-header-brand">
-          <i className="fas fa-sliders-h"></i> Panneau d'Administration
+          <i className="fas fa-user-circle"></i> {profile.firstName} {profile.lastName} — Administration
         </div>
         <div className="admin-header-actions">
+          {/* Mode sombre / clair toggle in header */}
+          {toggleTheme && (
+            <button
+              className="theme-toggle"
+              onClick={toggleTheme}
+              title="Changer le thème"
+            >
+              <i className={theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon'}></i>
+            </button>
+          )}
+
           <a href="/" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
             <i className="fas fa-external-link-alt"></i> Voir le site public
           </a>
@@ -139,6 +166,12 @@ export default function AdminDashboard({ onLogout }) {
         {/* Sidebar Nav */}
         <aside className="admin-sidebar">
           <button
+            className={`admin-nav-item ${activeTab === 'profile' ? 'active' : ''}`}
+            onClick={() => setActiveTab('profile')}
+          >
+            <i className="fas fa-user-edit"></i> Photo, Profil & Contact
+          </button>
+          <button
             className={`admin-nav-item ${activeTab === 'projects' ? 'active' : ''}`}
             onClick={() => setActiveTab('projects')}
           >
@@ -156,17 +189,152 @@ export default function AdminDashboard({ onLogout }) {
           >
             <i className="fas fa-code"></i> Compétences ({skills.length})
           </button>
-          <button
-            className={`admin-nav-item ${activeTab === 'profile' ? 'active' : ''}`}
-            onClick={() => setActiveTab('profile')}
-          >
-            <i className="fas fa-user-edit"></i> Infos Profil & Contact
-          </button>
         </aside>
 
         {/* Main Content Area */}
         <main className="admin-content">
-          {/* TAB 1: PROJETS */}
+          {/* TAB: PROFIL & PHOTO */}
+          {activeTab === 'profile' && (
+            <div className="admin-section">
+              <div className="admin-section-header">
+                <div>
+                  <h3>Modifier votre Photo, Profil & Coordonnées</h3>
+                  <p>Changez votre photo de profil, vos coordonnées WhatsApp, Email et votre bio</p>
+                </div>
+              </div>
+
+              <form onSubmit={handleSaveProfile} className="admin-form">
+                {/* PHOTO DE PROFIL EDITING */}
+                <div className="admin-photo-edit-card">
+                  <div className="admin-photo-preview">
+                    <img src={profile.image || '/img/profile.png'} alt="Aperçu photo" />
+                  </div>
+                  <div className="admin-photo-controls">
+                    <label className="admin-photo-label">Photo de profil actuelle</label>
+                    <p className="admin-photo-help">Téléchargez une nouvelle photo depuis votre ordinateur ou collez un lien URL :</p>
+                    
+                    <div className="admin-photo-buttons">
+                      <label htmlFor="photo-file-input" className="btn btn-outline btn-sm">
+                        <i className="fas fa-upload"></i> Choisir une nouvelle photo...
+                      </label>
+                      <input
+                        type="file"
+                        id="photo-file-input"
+                        accept="image/*"
+                        onChange={handlePhotoUpload}
+                        style={{ display: 'none' }}
+                      />
+                    </div>
+
+                    <div className="form-group" style={{ marginTop: '0.8rem' }}>
+                      <label style={{ fontSize: '0.8rem' }}>Ou lien URL direct de l'image</label>
+                      <input
+                        type="text"
+                        value={profile.image || ''}
+                        onChange={e => setProfile({ ...profile, image: e.target.value })}
+                        placeholder="https://..."
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Prénom</label>
+                    <input
+                      type="text"
+                      value={profile.firstName || ''}
+                      onChange={e => setProfile({ ...profile, firstName: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Nom</label>
+                    <input
+                      type="text"
+                      value={profile.lastName || ''}
+                      onChange={e => setProfile({ ...profile, lastName: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Titre Professionnel</label>
+                    <input
+                      type="text"
+                      value={profile.title || ''}
+                      onChange={e => setProfile({ ...profile, title: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Sous-titre / Spécialités</label>
+                    <input
+                      type="text"
+                      value={profile.subtitle || ''}
+                      onChange={e => setProfile({ ...profile, subtitle: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Email de Contact</label>
+                    <input
+                      type="email"
+                      value={profile.email || ''}
+                      onChange={e => setProfile({ ...profile, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Numéro WhatsApp</label>
+                    <input
+                      type="text"
+                      value={profile.phone || ''}
+                      onChange={e => setProfile({ ...profile, phone: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label>Lien LinkedIn</label>
+                  <input
+                    type="url"
+                    value={profile.linkedin || ''}
+                    onChange={e => setProfile({ ...profile, linkedin: e.target.value })}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Lien WhatsApp (format https://wa.me/...)</label>
+                  <input
+                    type="url"
+                    value={profile.whatsapp || ''}
+                    onChange={e => setProfile({ ...profile, whatsapp: e.target.value })}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Description Hero (Page d'accueil)</label>
+                  <textarea
+                    rows={3}
+                    value={profile.heroDescription || ''}
+                    onChange={e => setProfile({ ...profile, heroDescription: e.target.value })}
+                  />
+                </div>
+
+                <button type="submit" className="btn btn-primary">
+                  <i className="fas fa-save"></i> Enregistrer les modifications du profil & photo
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* TAB: PROJETS */}
           {activeTab === 'projects' && (
             <div className="admin-section">
               <div className="admin-section-header">
@@ -191,7 +359,6 @@ export default function AdminDashboard({ onLogout }) {
                 </button>
               </div>
 
-              {/* Projects Grid */}
               <div className="admin-items-grid">
                 {projects.map(proj => (
                   <div className="admin-card" key={proj.id}>
@@ -230,7 +397,7 @@ export default function AdminDashboard({ onLogout }) {
             </div>
           )}
 
-          {/* TAB 2: FORMATIONS */}
+          {/* TAB: FORMATIONS */}
           {activeTab === 'education' && (
             <div className="admin-section">
               <div className="admin-section-header">
@@ -285,7 +452,7 @@ export default function AdminDashboard({ onLogout }) {
             </div>
           )}
 
-          {/* TAB 3: COMPÉTENCES */}
+          {/* TAB: COMPÉTENCES */}
           {activeTab === 'skills' && (
             <div className="admin-section">
               <div className="admin-section-header">
@@ -338,117 +505,10 @@ export default function AdminDashboard({ onLogout }) {
               </div>
             </div>
           )}
-
-          {/* TAB 4: PROFIL & CONTACT */}
-          {activeTab === 'profile' && (
-            <div className="admin-section">
-              <div className="admin-section-header">
-                <div>
-                  <h3>Informations de Profil & Coordonnées</h3>
-                  <p>Modifiez vos coordonnées WhatsApp, Email, LinkedIn et votre bio</p>
-                </div>
-              </div>
-
-              <form onSubmit={handleSaveProfile} className="admin-form">
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Prénom</label>
-                    <input
-                      type="text"
-                      value={profile.firstName}
-                      onChange={e => setProfile({ ...profile, firstName: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Nom</label>
-                    <input
-                      type="text"
-                      value={profile.lastName}
-                      onChange={e => setProfile({ ...profile, lastName: e.target.value })}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Titre Professionnel</label>
-                    <input
-                      type="text"
-                      value={profile.title}
-                      onChange={e => setProfile({ ...profile, title: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Sous-titre / Spécialités</label>
-                    <input
-                      type="text"
-                      value={profile.subtitle}
-                      onChange={e => setProfile({ ...profile, subtitle: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Email de Contact</label>
-                    <input
-                      type="email"
-                      value={profile.email}
-                      onChange={e => setProfile({ ...profile, email: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Numéro WhatsApp</label>
-                    <input
-                      type="text"
-                      value={profile.phone}
-                      onChange={e => setProfile({ ...profile, phone: e.target.value })}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Lien LinkedIn</label>
-                  <input
-                    type="url"
-                    value={profile.linkedin}
-                    onChange={e => setProfile({ ...profile, linkedin: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Lien WhatsApp (format https://wa.me/...)</label>
-                  <input
-                    type="url"
-                    value={profile.whatsapp}
-                    onChange={e => setProfile({ ...profile, whatsapp: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Description Hero (Page d'accueil)</label>
-                  <textarea
-                    rows={3}
-                    value={profile.heroDescription}
-                    onChange={e => setProfile({ ...profile, heroDescription: e.target.value })}
-                  />
-                </div>
-
-                <button type="submit" className="btn btn-primary">
-                  <i className="fas fa-save"></i> Enregistrer les modifications du profil
-                </button>
-              </form>
-            </div>
-          )}
         </main>
       </div>
 
-      {/* MODAL: EDIER/AJOUTER PROJET */}
+      {/* MODAL: EDIT PROJET */}
       {editingProject && (
         <div className="admin-modal-overlay">
           <div className="admin-modal">
@@ -538,7 +598,7 @@ export default function AdminDashboard({ onLogout }) {
         </div>
       )}
 
-      {/* MODAL: EDIER/AJOUTER FORMATION */}
+      {/* MODAL: EDIT FORMATION */}
       {editingEdu && (
         <div className="admin-modal-overlay">
           <div className="admin-modal">
@@ -599,7 +659,7 @@ export default function AdminDashboard({ onLogout }) {
         </div>
       )}
 
-      {/* MODAL: EDIER/AJOUTER COMPETENCE */}
+      {/* MODAL: EDIT COMPETENCE */}
       {editingSkill && (
         <div className="admin-modal-overlay">
           <div className="admin-modal">

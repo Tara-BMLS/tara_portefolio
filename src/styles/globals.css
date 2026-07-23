@@ -1039,6 +1039,58 @@ input, textarea { font-family: inherit; font-size: inherit; outline: none; borde
   margin-top: 1.5rem;
 }
 
+/* Photo Editing Card in Admin */
+.admin-photo-edit-card {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.5rem;
+  background: var(--glass-bg);
+  border: 1px dashed rgba(var(--accent-rgb), 0.4);
+  border-radius: var(--radius-lg);
+  margin-bottom: 1.5rem;
+}
+
+.admin-photo-preview {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.3);
+  flex-shrink: 0;
+}
+
+.admin-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-photo-controls {
+  flex: 1;
+}
+
+.admin-photo-label {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-heading);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.admin-photo-help {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.8rem;
+}
+
+.admin-photo-buttons {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+
 /* ===== Responsive ===== */
 @media (max-width: 1024px) {
   .about-grid { grid-template-columns: 1fr; gap: var(--gap-2xl); }

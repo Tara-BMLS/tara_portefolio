@@ -43,13 +43,15 @@ export default function App() {
       )}
 
       <Routes>
-        {/* Route Publique: Portfolio */}
+        {/* Route Publique */}
         <Route path="/" element={
           <PublicPortfolio theme={theme} toggleTheme={toggleTheme} />
         } />
 
         {/* Route Admin */}
-        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin" element={
+          <AdminPage theme={theme} toggleTheme={toggleTheme} />
+        } />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -86,7 +88,7 @@ function PublicPortfolio({ theme, toggleTheme }) {
   )
 }
 
-function AdminPage() {
+function AdminPage({ theme, toggleTheme }) {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return sessionStorage.getItem('tara_admin_auth') === 'true'
   })
@@ -100,7 +102,7 @@ function AdminPage() {
     return <AdminLogin onLogin={() => setIsAuthenticated(true)} />
   }
 
-  return <AdminDashboard onLogout={handleLogout} />
+  return <AdminDashboard onLogout={handleLogout} theme={theme} toggleTheme={toggleTheme} />
 }
 
 function BackToTop() {
