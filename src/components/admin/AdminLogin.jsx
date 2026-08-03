@@ -3,15 +3,31 @@ import { useState } from 'react'
 export default function AdminLogin({ onLogin }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // Simple secure access code (default: tara2026 or admin)
-    if (password === 'tara2026' || password === 'admin' || password === '1234') {
-      sessionStorage.setItem('tara_admin_auth', 'true')
-      onLogin()
-    } else {
-      setError('Mot de passe incorrect. Essayez "tara2026"')
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      })
+      const data = await res.json().catch(() => ({}))
+
+      if (res.ok && data.success) {
+        onLogin()
+      } else if (res.status === 429) {
+        setError(data.error || 'Trop de tentatives. Réessayez plus tard.')
+      } else {
+        setError(data.error || 'Mot de passe incorrect.')
+      }
+    } catch (err) {
+      setError('Impossible de contacter le serveur. Réessayez.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -32,7 +48,7 @@ export default function AdminLogin({ onLogin }) {
             <input
               type="password"
               id="admin-pass"
-              placeholder="Entrez le mot de passe (défaut: tara2026)"
+              placeholder="Entrez le mot de passe"
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value)
@@ -40,13 +56,18 @@ export default function AdminLogin({ onLogin }) {
               }}
               required
               autoFocus
+              disabled={loading}
             />
           </div>
 
           {error && <div className="admin-error-badge"><i className="fas fa-exclamation-circle"></i> {error}</div>}
 
-          <button type="submit" className="btn btn-primary btn-block">
-            <i className="fas fa-lock-open"></i> Accéder au panneau d'administration
+          <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+            {loading ? (
+              <><i className="fas fa-spinner fa-spin"></i> Vérification...</>
+            ) : (
+              <><i className="fas fa-lock-open"></i> Accéder au panneau d'administration</>
+            )}
           </button>
         </form>
 

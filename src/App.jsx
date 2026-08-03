@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -8,8 +8,11 @@ import Education from './components/Education'
 import Projects from './components/Projects'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-import AdminLogin from './components/admin/AdminLogin'
-import AdminDashboard from './components/admin/AdminDashboard'
+
+// L'espace admin est chargé à la demande : il ne doit pas alourdir
+// le bundle du portfolio public visité par la majorité des visiteurs.
+const AdminLogin = lazy(() => import('./components/admin/AdminLogin'))
+const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'))
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
@@ -89,20 +92,56 @@ function PublicPortfolio({ theme, toggleTheme }) {
 }
 
 function AdminPage({ theme, toggleTheme }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return sessionStorage.getItem('tara_admin_auth') === 'true'
-  })
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [checkingSession, setCheckingSession] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/session')
+      .then(res => res.json())
+      .then(data => {
+        if (!cancelled) setIsAuthenticated(Boolean(data.authenticated))
+      })
+      .catch(() => {
+        if (!cancelled) setIsAuthenticated(false)
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingSession(false)
+      })
+    return () => { cancelled = true }
+  }, [])
 
   const handleLogout = () => {
-    sessionStorage.removeItem('tara_admin_auth')
-    setIsAuthenticated(false)
+    fetch('/api/logout', { method: 'POST' }).finally(() => setIsAuthenticated(false))
   }
 
-  if (!isAuthenticated) {
-    return <AdminLogin onLogin={() => setIsAuthenticated(true)} />
+  if (checkingSession) {
+    return (
+      <div className="loader">
+        <div className="loader-content">
+          <div className="loader-spinner"></div>
+          <p className="loader-text">Vérification de la session...</p>
+        </div>
+      </div>
+    )
   }
 
-  return <AdminDashboard onLogout={handleLogout} theme={theme} toggleTheme={toggleTheme} />
+  return (
+    <Suspense fallback={
+      <div className="loader">
+        <div className="loader-content">
+          <div className="loader-spinner"></div>
+          <p className="loader-text">Chargement...</p>
+        </div>
+      </div>
+    }>
+      {!isAuthenticated ? (
+        <AdminLogin onLogin={() => setIsAuthenticated(true)} />
+      ) : (
+        <AdminDashboard onLogout={handleLogout} theme={theme} toggleTheme={toggleTheme} />
+      )}
+    </Suspense>
+  )
 }
 
 function BackToTop() {
