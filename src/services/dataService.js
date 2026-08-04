@@ -1,157 +1,73 @@
-import initialProfile from '../data/profile.json'
-import initialProjects from '../data/projects.json'
-import initialEducation from '../data/education.json'
-import initialSkills from '../data/skills.json'
-import initialExperience from '../data/experience.json'
-
-const KEYS = {
-  PROFILE: 'tara_portfolio_profile',
-  PROJECTS: 'tara_portfolio_projects',
-  EDUCATION: 'tara_portfolio_education',
-  SKILLS: 'tara_portfolio_skills',
-  EXPERIENCE: 'tara_portfolio_experience'
+async function apiSave(resource, data) {
+  const res = await fetch('/api/admin/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ resource, data })
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || 'Échec de la sauvegarde')
+  return json.data
 }
 
-// Helpers to get & save
-const getStorageItem = (key, fallback) => {
-  try {
-    const saved = localStorage.getItem(key)
-    return saved ? JSON.parse(saved) : fallback
-  } catch (e) {
-    console.error('Error reading localStorage', e)
-    return fallback
-  }
+function splitList(value) {
+  return typeof value === 'string' ? value.split(',').map(v => v.trim()).filter(Boolean) : value
 }
 
-const setStorageItem = (key, data) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(data))
-    window.dispatchEvent(new Event('portfolio_data_updated'))
-  } catch (e) {
-    console.error('Error writing localStorage', e)
-  }
+function splitLines(value) {
+  return typeof value === 'string' ? value.split('\n').filter(Boolean) : value
 }
 
 export const dataService = {
+  async fetchAll() {
+    const res = await fetch('/api/data')
+    if (!res.ok) throw new Error('Échec du chargement des données')
+    return res.json()
+  },
+
   // PROFILE
-  getProfile: () => getStorageItem(KEYS.PROFILE, initialProfile),
-  saveProfile: (data) => setStorageItem(KEYS.PROFILE, data),
+  saveProfile: (data) => apiSave('profile', data),
 
   // PROJECTS
-  getProjects: () => getStorageItem(KEYS.PROJECTS, initialProjects),
-  saveProjects: (projects) => setStorageItem(KEYS.PROJECTS, projects),
-  addProject: (project) => {
-    const current = getStorageItem(KEYS.PROJECTS, initialProjects)
-    const newProject = {
-      ...project,
-      id: Date.now(),
-      tech: typeof project.tech === 'string' ? project.tech.split(',').map(t => t.trim()) : project.tech
-    }
-    const updated = [newProject, ...current]
-    setStorageItem(KEYS.PROJECTS, updated)
-    return updated
+  saveProjects: (list) => apiSave('projects', list),
+  addProject: (project, current) => {
+    const newProject = { ...project, id: Date.now(), tech: splitList(project.tech) }
+    return apiSave('projects', [newProject, ...current])
   },
-  updateProject: (id, updatedData) => {
-    const current = getStorageItem(KEYS.PROJECTS, initialProjects)
-    const updated = current.map(p => {
-      if (p.id === id) {
-        return {
-          ...p,
-          ...updatedData,
-          tech: typeof updatedData.tech === 'string' ? updatedData.tech.split(',').map(t => t.trim()) : updatedData.tech
-        }
-      }
-      return p
-    })
-    setStorageItem(KEYS.PROJECTS, updated)
-    return updated
+  updateProject: (id, updatedData, current) => {
+    const updated = current.map(p => p.id === id ? { ...p, ...updatedData, tech: splitList(updatedData.tech) } : p)
+    return apiSave('projects', updated)
   },
-  deleteProject: (id) => {
-    const current = getStorageItem(KEYS.PROJECTS, initialProjects)
-    const updated = current.filter(p => p.id !== id)
-    setStorageItem(KEYS.PROJECTS, updated)
-    return updated
-  },
+  deleteProject: (id, current) => apiSave('projects', current.filter(p => p.id !== id)),
 
   // EDUCATION
-  getEducation: () => getStorageItem(KEYS.EDUCATION, initialEducation),
-  saveEducation: (list) => setStorageItem(KEYS.EDUCATION, list),
-  addEducation: (item) => {
-    const current = getStorageItem(KEYS.EDUCATION, initialEducation)
-    const newItem = {
-      ...item,
-      id: Date.now(),
-      items: typeof item.items === 'string' ? item.items.split('\n').filter(Boolean) : item.items
-    }
-    const updated = [newItem, ...current]
-    setStorageItem(KEYS.EDUCATION, updated)
-    return updated
+  saveEducation: (list) => apiSave('education', list),
+  addEducation: (item, current) => {
+    const newItem = { ...item, id: Date.now(), items: splitLines(item.items) }
+    return apiSave('education', [newItem, ...current])
   },
-  updateEducation: (id, updatedData) => {
-    const current = getStorageItem(KEYS.EDUCATION, initialEducation)
-    const updated = current.map(e => {
-      if (e.id === id) {
-        return {
-          ...e,
-          ...updatedData,
-          items: typeof updatedData.items === 'string' ? updatedData.items.split('\n').filter(Boolean) : updatedData.items
-        }
-      }
-      return e
-    })
-    setStorageItem(KEYS.EDUCATION, updated)
-    return updated
+  updateEducation: (id, updatedData, current) => {
+    const updated = current.map(e => e.id === id ? { ...e, ...updatedData, items: splitLines(updatedData.items) } : e)
+    return apiSave('education', updated)
   },
-  deleteEducation: (id) => {
-    const current = getStorageItem(KEYS.EDUCATION, initialEducation)
-    const updated = current.filter(e => e.id !== id)
-    setStorageItem(KEYS.EDUCATION, updated)
-    return updated
-  },
+  deleteEducation: (id, current) => apiSave('education', current.filter(e => e.id !== id)),
 
   // SKILLS
-  getSkills: () => getStorageItem(KEYS.SKILLS, initialSkills),
-  saveSkills: (skills) => setStorageItem(KEYS.SKILLS, skills),
-  addSkillCategory: (category) => {
-    const current = getStorageItem(KEYS.SKILLS, initialSkills)
-    const newCategory = {
-      ...category,
-      id: Date.now(),
-      skills: typeof category.skills === 'string' ? category.skills.split(',').map(s => s.trim()) : category.skills
-    }
-    const updated = [...current, newCategory]
-    setStorageItem(KEYS.SKILLS, updated)
-    return updated
+  saveSkills: (list) => apiSave('skills', list),
+  addSkillCategory: (category, current) => {
+    const newCategory = { ...category, id: Date.now(), skills: splitList(category.skills) }
+    return apiSave('skills', [...current, newCategory])
   },
-  updateSkillCategory: (id, updatedData) => {
-    const current = getStorageItem(KEYS.SKILLS, initialSkills)
-    const updated = current.map(s => {
-      if (s.id === id) {
-        return {
-          ...s,
-          ...updatedData,
-          skills: typeof updatedData.skills === 'string' ? updatedData.skills.split(',').map(sk => sk.trim()) : updatedData.skills
-        }
-      }
-      return s
-    })
-    setStorageItem(KEYS.SKILLS, updated)
-    return updated
+  updateSkillCategory: (id, updatedData, current) => {
+    const updated = current.map(s => s.id === id ? { ...s, ...updatedData, skills: splitList(updatedData.skills) } : s)
+    return apiSave('skills', updated)
   },
-  deleteSkillCategory: (id) => {
-    const current = getStorageItem(KEYS.SKILLS, initialSkills)
-    const updated = current.filter(s => s.id !== id)
-    setStorageItem(KEYS.SKILLS, updated)
-    return updated
-  },
+  deleteSkillCategory: (id, current) => apiSave('skills', current.filter(s => s.id !== id)),
 
   // RESET
-  resetAll: () => {
-    localStorage.removeItem(KEYS.PROFILE)
-    localStorage.removeItem(KEYS.PROJECTS)
-    localStorage.removeItem(KEYS.EDUCATION)
-    localStorage.removeItem(KEYS.SKILLS)
-    localStorage.removeItem(KEYS.EXPERIENCE)
-    window.dispatchEvent(new Event('portfolio_data_updated'))
+  async resetAll() {
+    const res = await fetch('/api/admin/reset', { method: 'POST' })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(json.error || 'Échec de la réinitialisation')
+    return json.data
   }
 }

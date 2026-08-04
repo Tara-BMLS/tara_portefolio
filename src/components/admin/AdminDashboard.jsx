@@ -1,15 +1,24 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { dataService } from '../../services/dataService'
+import { usePortfolioData } from '../../context/PortfolioDataContext'
 
 export default function AdminDashboard({ onLogout, theme, toggleTheme }) {
+  const {
+    profile: initialProfile,
+    projects: initialProjects,
+    education: initialEducation,
+    skills: initialSkills,
+    refresh
+  } = usePortfolioData()
+
   const [activeTab, setActiveTab] = useState('projects') // 'profile', 'projects', 'education', 'skills'
   const [notification, setNotification] = useState('')
 
   // State
-  const [profile, setProfile] = useState(dataService.getProfile())
-  const [projects, setProjects] = useState(dataService.getProjects())
-  const [education, setEducation] = useState(dataService.getEducation())
-  const [skills, setSkills] = useState(dataService.getSkills())
+  const [profile, setProfile] = useState(initialProfile)
+  const [projects, setProjects] = useState(initialProjects)
+  const [education, setEducation] = useState(initialEducation)
+  const [skills, setSkills] = useState(initialSkills)
 
   // Modal / Editing states
   const [editingProject, setEditingProject] = useState(null)
@@ -21,11 +30,21 @@ export default function AdminDashboard({ onLogout, theme, toggleTheme }) {
     setTimeout(() => setNotification(''), 3500)
   }
 
+  const showError = (msg) => {
+    setNotification(`Erreur : ${msg}`)
+    setTimeout(() => setNotification(''), 4500)
+  }
+
   // Save Profile
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault()
-    dataService.saveProfile(profile)
-    showSuccess('Profil et photo mis à jour avec succès !')
+    try {
+      await dataService.saveProfile(profile)
+      showSuccess('Profil et photo mis à jour avec succès !')
+      refresh()
+    } catch (err) {
+      showError(err.message)
+    }
   }
 
   // Image Upload handler for Profile Photo
@@ -45,82 +64,105 @@ export default function AdminDashboard({ onLogout, theme, toggleTheme }) {
   }
 
   // Project Actions
-  const handleSaveProject = (e) => {
+  const handleSaveProject = async (e) => {
     e.preventDefault()
-    if (editingProject.id) {
-      const updated = dataService.updateProject(editingProject.id, editingProject)
+    try {
+      const updated = editingProject.id
+        ? await dataService.updateProject(editingProject.id, editingProject, projects)
+        : await dataService.addProject(editingProject, projects)
       setProjects(updated)
-      showSuccess('Projet modifié avec succès !')
-    } else {
-      const updated = dataService.addProject(editingProject)
-      setProjects(updated)
-      showSuccess('Nouveau projet ajouté avec succès !')
+      showSuccess(editingProject.id ? 'Projet modifié avec succès !' : 'Nouveau projet ajouté avec succès !')
+      setEditingProject(null)
+      refresh()
+    } catch (err) {
+      showError(err.message)
     }
-    setEditingProject(null)
   }
 
-  const handleDeleteProject = (id) => {
+  const handleDeleteProject = async (id) => {
     if (window.confirm('Voulez-vous vraiment supprimer ce projet ?')) {
-      const updated = dataService.deleteProject(id)
-      setProjects(updated)
-      showSuccess('Projet supprimé !')
+      try {
+        const updated = await dataService.deleteProject(id, projects)
+        setProjects(updated)
+        showSuccess('Projet supprimé !')
+        refresh()
+      } catch (err) {
+        showError(err.message)
+      }
     }
   }
 
   // Education Actions
-  const handleSaveEducation = (e) => {
+  const handleSaveEducation = async (e) => {
     e.preventDefault()
-    if (editingEdu.id) {
-      const updated = dataService.updateEducation(editingEdu.id, editingEdu)
+    try {
+      const updated = editingEdu.id
+        ? await dataService.updateEducation(editingEdu.id, editingEdu, education)
+        : await dataService.addEducation(editingEdu, education)
       setEducation(updated)
-      showSuccess('Formation modifiée avec succès !')
-    } else {
-      const updated = dataService.addEducation(editingEdu)
-      setEducation(updated)
-      showSuccess('Nouvelle formation ajoutée avec succès !')
+      showSuccess(editingEdu.id ? 'Formation modifiée avec succès !' : 'Nouvelle formation ajoutée avec succès !')
+      setEditingEdu(null)
+      refresh()
+    } catch (err) {
+      showError(err.message)
     }
-    setEditingEdu(null)
   }
 
-  const handleDeleteEducation = (id) => {
+  const handleDeleteEducation = async (id) => {
     if (window.confirm('Voulez-vous vraiment supprimer cette formation ?')) {
-      const updated = dataService.deleteEducation(id)
-      setEducation(updated)
-      showSuccess('Formation supprimée !')
+      try {
+        const updated = await dataService.deleteEducation(id, education)
+        setEducation(updated)
+        showSuccess('Formation supprimée !')
+        refresh()
+      } catch (err) {
+        showError(err.message)
+      }
     }
   }
 
   // Skills Actions
-  const handleSaveSkill = (e) => {
+  const handleSaveSkill = async (e) => {
     e.preventDefault()
-    if (editingSkill.id) {
-      const updated = dataService.updateSkillCategory(editingSkill.id, editingSkill)
+    try {
+      const updated = editingSkill.id
+        ? await dataService.updateSkillCategory(editingSkill.id, editingSkill, skills)
+        : await dataService.addSkillCategory(editingSkill, skills)
       setSkills(updated)
-      showSuccess('Catégorie de compétences modifiée !')
-    } else {
-      const updated = dataService.addSkillCategory(editingSkill)
-      setSkills(updated)
-      showSuccess('Nouvelle catégorie de compétences ajoutée !')
+      showSuccess(editingSkill.id ? 'Catégorie de compétences modifiée !' : 'Nouvelle catégorie de compétences ajoutée !')
+      setEditingSkill(null)
+      refresh()
+    } catch (err) {
+      showError(err.message)
     }
-    setEditingSkill(null)
   }
 
-  const handleDeleteSkill = (id) => {
+  const handleDeleteSkill = async (id) => {
     if (window.confirm('Supprimer cette catégorie ?')) {
-      const updated = dataService.deleteSkillCategory(id)
-      setSkills(updated)
-      showSuccess('Catégorie supprimée !')
+      try {
+        const updated = await dataService.deleteSkillCategory(id, skills)
+        setSkills(updated)
+        showSuccess('Catégorie supprimée !')
+        refresh()
+      } catch (err) {
+        showError(err.message)
+      }
     }
   }
 
-  const handleResetData = () => {
+  const handleResetData = async () => {
     if (window.confirm('Réinitialiser toutes les données à leurs valeurs d\'origine du CV ?')) {
-      dataService.resetAll()
-      setProfile(dataService.getProfile())
-      setProjects(dataService.getProjects())
-      setEducation(dataService.getEducation())
-      setSkills(dataService.getSkills())
-      showSuccess('Portfolio réinitialisé avec succès !')
+      try {
+        const data = await dataService.resetAll()
+        setProfile(data.profile)
+        setProjects(data.projects)
+        setEducation(data.education)
+        setSkills(data.skills)
+        showSuccess('Portfolio réinitialisé avec succès !')
+        refresh()
+      } catch (err) {
+        showError(err.message)
+      }
     }
   }
 

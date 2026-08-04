@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { dataService } from '../services/dataService'
+import { usePortfolioData } from '../context/PortfolioDataContext'
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -42,19 +42,9 @@ function AnimatedCounter({ target, suffix = '' }) {
 }
 
 export default function About() {
-  const [profile, setProfile] = useState(dataService.getProfile())
-  const [projectsCount, setProjectsCount] = useState(dataService.getProjects().length)
-  const [skillsCount, setSkillsCount] = useState(dataService.getSkills().length * 3)
-
-  useEffect(() => {
-    const handleUpdate = () => {
-      setProfile(dataService.getProfile())
-      setProjectsCount(dataService.getProjects().length)
-      setSkillsCount(dataService.getSkills().length * 3)
-    }
-    window.addEventListener('portfolio_data_updated', handleUpdate)
-    return () => window.removeEventListener('portfolio_data_updated', handleUpdate)
-  }, [])
+  const { profile, projects, skills } = usePortfolioData()
+  const projectsCount = projects.length
+  const skillsCount = skills.length * 3
 
   const stats = [
     { count: projectsCount, suffix: '+', label: 'Projets réalisés', icon: 'fas fa-project-diagram' },

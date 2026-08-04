@@ -52,6 +52,11 @@ export function verifySessionToken(token) {
   return timingSafeEqual(sigBuf, expectedBuf)
 }
 
+export function isAuthenticated(req) {
+  const cookies = parseCookies(req)
+  return verifySessionToken(cookies[COOKIE_NAME])
+}
+
 export function parseCookies(req) {
   const header = req.headers.cookie
   if (!header) return {}

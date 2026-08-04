@@ -8,6 +8,7 @@ import Education from './components/Education'
 import Projects from './components/Projects'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import { PortfolioDataProvider } from './context/PortfolioDataContext'
 
 // L'espace admin est chargé à la demande : il ne doit pas alourdir
 // le bundle du portfolio public visité par la majorité des visiteurs.
@@ -18,17 +19,11 @@ export default function App() {
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('portfolio-theme') || 'dark'
   })
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     localStorage.setItem('portfolio-theme', theme)
   }, [theme])
-
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 800)
-    return () => clearTimeout(timer)
-  }, [])
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark')
@@ -36,15 +31,6 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      {loading && (
-        <div className="loader">
-          <div className="loader-content">
-            <div className="loader-spinner"></div>
-            <p className="loader-text">Chargement...</p>
-          </div>
-        </div>
-      )}
-
       <Routes>
         {/* Route Publique */}
         <Route path="/" element={
@@ -65,7 +51,7 @@ export default function App() {
 
 function PublicPortfolio({ theme, toggleTheme }) {
   return (
-    <>
+    <PortfolioDataProvider>
       <Navbar theme={theme} toggleTheme={toggleTheme} />
       <Hero />
       <About />
@@ -87,7 +73,7 @@ function PublicPortfolio({ theme, toggleTheme }) {
       </a>
 
       <BackToTop />
-    </>
+    </PortfolioDataProvider>
   )
 }
 
@@ -138,7 +124,9 @@ function AdminPage({ theme, toggleTheme }) {
       {!isAuthenticated ? (
         <AdminLogin onLogin={() => setIsAuthenticated(true)} />
       ) : (
-        <AdminDashboard onLogout={handleLogout} theme={theme} toggleTheme={toggleTheme} />
+        <PortfolioDataProvider>
+          <AdminDashboard onLogout={handleLogout} theme={theme} toggleTheme={toggleTheme} />
+        </PortfolioDataProvider>
       )}
     </Suspense>
   )

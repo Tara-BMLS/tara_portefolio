@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { dataService } from '../services/dataService'
+import { usePortfolioData } from '../context/PortfolioDataContext'
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -8,13 +7,7 @@ const fadeInUp = {
 }
 
 export default function Education() {
-  const [educationData, setEducationData] = useState(dataService.getEducation())
-
-  useEffect(() => {
-    const handleUpdate = () => setEducationData(dataService.getEducation())
-    window.addEventListener('portfolio_data_updated', handleUpdate)
-    return () => window.removeEventListener('portfolio_data_updated', handleUpdate)
-  }, [])
+  const { education: educationData } = usePortfolioData()
 
   return (
     <section id="formation" className="section education">

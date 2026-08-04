@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { dataService } from '../services/dataService'
+import { usePortfolioData } from '../context/PortfolioDataContext'
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -20,13 +19,7 @@ const cardVariant = {
 }
 
 export default function Projects() {
-  const [projectsData, setProjectsData] = useState(dataService.getProjects())
-
-  useEffect(() => {
-    const handleUpdate = () => setProjectsData(dataService.getProjects())
-    window.addEventListener('portfolio_data_updated', handleUpdate)
-    return () => window.removeEventListener('portfolio_data_updated', handleUpdate)
-  }, [])
+  const { projects: projectsData } = usePortfolioData()
 
   return (
     <section id="projets" className="section projects">

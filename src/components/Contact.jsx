@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { dataService } from '../services/dataService'
+import { usePortfolioData } from '../context/PortfolioDataContext'
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -8,14 +8,8 @@ const fadeInUp = {
 }
 
 export default function Contact() {
-  const [profile, setProfile] = useState(dataService.getProfile())
+  const { profile } = usePortfolioData()
   const [submitted, setSubmitted] = useState(false)
-
-  useEffect(() => {
-    const handleUpdate = () => setProfile(dataService.getProfile())
-    window.addEventListener('portfolio_data_updated', handleUpdate)
-    return () => window.removeEventListener('portfolio_data_updated', handleUpdate)
-  }, [])
 
   const handleSubmit = (e) => {
     e.preventDefault()

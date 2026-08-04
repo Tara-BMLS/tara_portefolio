@@ -1,19 +1,13 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { dataService } from '../services/dataService'
+import { usePortfolioData } from '../context/PortfolioDataContext'
 
 export default function Hero() {
-  const [profile, setProfile] = useState(dataService.getProfile())
+  const { profile } = usePortfolioData()
   const [typedText, setTypedText] = useState('')
   const [titleIndex, setTitleIndex] = useState(0)
   const [charIndex, setCharIndex] = useState(0)
   const [isDeleting, setIsDeleting] = useState(false)
-
-  useEffect(() => {
-    const handleUpdate = () => setProfile(dataService.getProfile())
-    window.addEventListener('portfolio_data_updated', handleUpdate)
-    return () => window.removeEventListener('portfolio_data_updated', handleUpdate)
-  }, [])
 
   useEffect(() => {
     const titles = profile.typingTitles || ['Développeur Full Stack', 'Ingénieur Informatique']
