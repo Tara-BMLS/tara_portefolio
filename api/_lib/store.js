@@ -10,7 +10,14 @@ const initialEducation = require('../../src/data/education.json')
 const initialSkills = require('../../src/data/skills.json')
 const initialExperience = require('../../src/data/experience.json')
 
-const redis = Redis.fromEnv()
+// La base d'origine (préfixe KV) a été archivée par Upstash ; la nouvelle est
+// connectée avec le préfixe REDIS. On la privilégie et on garde KV en secours.
+const redis = process.env.REDIS_KV_REST_API_URL
+  ? new Redis({
+      url: process.env.REDIS_KV_REST_API_URL,
+      token: process.env.REDIS_KV_REST_API_TOKEN
+    })
+  : Redis.fromEnv()
 
 const RESOURCES = {
   profile: { key: 'portfolio:profile', seed: initialProfile },
@@ -43,6 +50,10 @@ export async function getAllData() {
     RESOURCE_NAMES.map(async (name) => [name, await getResource(name)])
   )
   return Object.fromEntries(entries)
+}
+
+export function getSeedData() {
+  return Object.fromEntries(RESOURCE_NAMES.map((name) => [name, RESOURCES[name].seed]))
 }
 
 export async function resetAllData() {
